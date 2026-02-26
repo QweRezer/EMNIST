@@ -1,0 +1,43 @@
+# Virtual env
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Models
+*.pth
+*.pt
+
+# Datasets
+data/
+MNIST/
+EMNIST/
+emnist_data/
+*.gz
+*.ubyte
+*.idx*
+*.csv
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+*.log
+*.tmp
+*.bak
+*~
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flask
+instance/
+.webassets-cache/

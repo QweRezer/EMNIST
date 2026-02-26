@@ -1,0 +1,251 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>MNIST AI</title>
+</head>
+<body>
+
+<h1>Распознавание цифр</h1>
+
+<h2>Нарисуй цифру:</h2>
+<canvas id="canvas" width="280" height="280" style="border:1px solid black"></canvas><br>
+
+<button onclick="clearCanvas()">Очистить</button>
+<button onclick="predictCanvas()">Распознать</button>
+
+<hr>
+
+<h2>Загрузить изображение:</h2>
+<input type="file" id="fileInput" accept="image/*" onchange="previewImage()"><br><br>
+
+<img id="preview" width="200" style="display:none; border:1px solid black;"><br><br>
+
+<button onclick="predictUpload()">Распознать файл</button>
+
+<h2 id="result"></h2>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let drawing = false;
+
+/* ===== Белый фон при запуске ===== */
+function fillWhite() {
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+fillWhite();
+
+/* ===== Настройки кисти ===== */
+ctx.strokeStyle = "black";
+ctx.lineWidth = 18;
+ctx.lineCap = "round";
+
+/* ===== Рисование мышкой ===== */
+canvas.addEventListener("mousedown", () => drawing = true);
+
+canvas.addEventListener("mouseup", () => {
+    drawing = false;
+    ctx.beginPath();
+});
+
+canvas.addEventListener("mousemove", draw);
+
+function draw(e) {
+    if (!drawing) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+}
+
+/* ===== Очистка ===== */
+function clearCanvas() {
+    fillWhite();
+}
+
+/* ===== Распознавание canvas ===== */
+async function predictCanvas() {
+    const data = canvas.toDataURL("image/png");
+
+    const res = await fetch("/predict_canvas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: data })
+    });
+
+    const json = await res.json();
+
+    document.getElementById("result").innerText =
+        `Это цифра ${json.digit} (${json.confidence}%)`;
+}
+
+/* ===== Предпросмотр файла ===== */
+function previewImage() {
+    const file = document.getElementById("fileInput").files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        const img = document.getElementById("preview");
+        img.src = e.target.result;
+        img.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+}
+
+/* ===== Распознавание загруженного файла ===== */
+async function predictUpload() {
+    const fileInput = document.getElementById("fileInput");
+    if (!fileInput.files.length) return;
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    const res = await fetch("/predict_upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const json = await res.json();
+
+    document.getElementById("result").innerText =
+        `Это цифра ${json.digit} (${json.confidence}%)`;
+}
+</script>
+
+</body>
+</html> -->
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>EMNIST AI</title>
+</head>
+<body>
+
+<h1>Распознавание символов (EMNIST)</h1>
+
+<h2>Нарисуй символ:</h2>
+<canvas id="canvas" width="280" height="280" style="border:1px solid black"></canvas><br>
+
+<button onclick="clearCanvas()">Очистить</button>
+<button onclick="predictCanvas()">Распознать</button>
+
+<hr>
+
+<h2>Загрузить изображение:</h2>
+<input type="file" id="fileInput" accept="image/*" onchange="previewImage()"><br><br>
+
+<img id="preview" width="200" style="display:none; border:1px solid black;"><br><br>
+
+<button onclick="predictUpload()">Распознать файл</button>
+
+<h2 id="result"></h2>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let drawing = false;
+
+function fillWhite() {
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+fillWhite();
+
+ctx.strokeStyle = "black";
+ctx.lineWidth = 12;
+ctx.lineCap = "round";
+
+canvas.addEventListener("mousedown", () => drawing = true);
+
+canvas.addEventListener("mouseup", () => {
+    drawing = false;
+    ctx.beginPath();
+});
+
+canvas.addEventListener("mousemove", draw);
+
+function draw(e) {
+    if (!drawing) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+}
+
+function clearCanvas() {
+    fillWhite();
+}
+
+async function predictCanvas() {
+    const data = canvas.toDataURL("image/png");
+
+    const res = await fetch("/predict_canvas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: data })
+    });
+
+    const json = await res.json();
+
+    document.getElementById("result").innerText =
+        `Это символ "${json.symbol}" (${json.confidence}%)`;
+}
+
+function previewImage() {
+    const file = document.getElementById("fileInput").files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        const img = document.getElementById("preview");
+        img.src = e.target.result;
+        img.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+}
+
+async function predictUpload() {
+    const fileInput = document.getElementById("fileInput");
+    if (!fileInput.files.length) return;
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    const res = await fetch("/predict_upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const json = await res.json();
+
+    document.getElementById("result").innerText =
+        `Это символ "${json.symbol}" (${json.confidence}%)`;
+}
+</script>
+
+</body>
+</html>
